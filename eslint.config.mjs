@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Git worktrees contain a duplicate copy of the project. Skip them
+    // so we don't double-lint or pull in another worktree's .next/.
+    ".claude/worktrees/**",
   ]),
 ]);
 
