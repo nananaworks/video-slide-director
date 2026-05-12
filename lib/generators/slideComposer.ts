@@ -16,7 +16,7 @@ import {
   slideCountTarget,
 } from "@/lib/templates/designTemplates";
 
-const HEADLINE_MAX = 30;
+const HEADLINE_MAX = 26;
 
 type Categorized = {
   productName: string | null;
@@ -207,9 +207,9 @@ function buildOpeningHook(
   const baseHookByType: Record<ResolvedVideoType, string> = {
     problem_solving: "こんなお悩み、ありませんか?",
     product_intro: ctx.productName
-      ? `${ctx.productName} のご紹介`
-      : "新しい選択肢をご提案します",
-    case_study: "導入事例から見える、確かな効果",
+      ? `${ctx.productName}、新登場。`
+      : "新しい選択肢を、ご提案します。",
+    case_study: "導入企業が、口を揃える理由。",
     recruiting: "私たちと、一緒に働きませんか?",
   };
   const headline = clampHeadline(
@@ -309,7 +309,7 @@ function buildProblemDetail(
     chapterTitle: chapterTitleFor("problem"),
     layoutType: "problem-detail",
     headline: clampHeadline(
-      labelled.length === 3 ? "現場が抱える 3 つの課題" : "現場が抱える課題",
+      labelled.length === 3 ? "現場の課題、3つに整理" : "現場が抱える課題",
     ),
     supportText:
       "毎日の業務で、こうした課題を感じていませんか?共通する原因を整理します。",
@@ -501,8 +501,12 @@ function buildFeatureCards(
     chapterId: "ch_005",
     chapterTitle: chapterTitleFor("feature"),
     layoutType: "feature-cards",
-    headline: clampHeadline(`${ctxName}主な特長`),
-    supportText: top.length === 3 ? "3つのポイントで支持されています。" : undefined,
+    headline: clampHeadline(
+      top.length === 3
+        ? `${ctxName}選ばれる 3 つの理由`
+        : `${ctxName}主な特長`,
+    ),
+    supportText: top.length === 3 ? "現場で支持されている、3 つのポイント。" : undefined,
     keyPoints: top,
     visualIdea: "3カード均等配置。各カード上にアイコン円。",
     designInstruction: stripBannedTerms(
@@ -707,13 +711,13 @@ function buildCta(
 
 function extractCtaHeadline(text: string): string {
   const cleaned = text.replace(/[。.!?！？]$/, "").trim();
-  // 原稿の言い回しが長くなりがちなので、頻出パターンは短く力強い見出しに置換する。
-  if (/(お問い合わせ|フォーム|資料請求)/.test(cleaned)) return "お問い合わせはこちら";
-  if (/(ご相談|無料相談)/.test(cleaned)) return "まずはお気軽にご相談ください";
-  if (/(エントリー|ご応募|応募)/.test(cleaned)) return "ご応募お待ちしています";
-  if (/(資料|ダウンロード)/.test(cleaned)) return "資料をダウンロード";
-  if (cleaned.length <= 28) return cleaned;
-  return cleaned.slice(0, 28);
+  // 原稿の言い回しが長くなりがちなので、頻出パターンは短く力強い営業コピーに置換する。
+  if (/(お問い合わせ|フォーム|資料請求)/.test(cleaned)) return "まずは、無料でご相談ください";
+  if (/(ご相談|無料相談)/.test(cleaned)) return "まずは、無料でご相談ください";
+  if (/(エントリー|ご応募|応募)/.test(cleaned)) return "あなたの応募を、お待ちしています";
+  if (/(資料|ダウンロード)/.test(cleaned)) return "詳しい資料を、無料でお届け";
+  if (cleaned.length <= 24) return cleaned;
+  return cleaned.slice(0, 24);
 }
 
 // ---------- chapters ----------

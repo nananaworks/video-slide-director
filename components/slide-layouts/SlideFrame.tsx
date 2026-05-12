@@ -4,7 +4,7 @@ import type { Palette, Slide } from "@/types";
 
 export const CANVAS_W = 1280;
 export const CANVAS_H = 720;
-export const PADDING = 64;
+export const PADDING = 56;
 
 type FrameProps = {
   palette: Palette;

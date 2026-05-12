@@ -2,13 +2,17 @@
 
 import type { Palette, Slide, SlideKeyPoint } from "@/types";
 import {
-  AccentBar,
+  CANVAS_H,
   CANVAS_W,
   ChapterLabel,
   PADDING,
   SlideFrame,
   hexAlpha,
 } from "./SlideFrame";
+
+// Use a single "warning" hue across all problem cards regardless of tone palette,
+// so the cards feel consistently like an LP "課題" section.
+const WARN_COLOR = "#E11D48"; // rose-600
 
 export function ProblemDetailSlide({
   slide,
@@ -18,39 +22,77 @@ export function ProblemDetailSlide({
   palette: Palette;
 }) {
   const points = (slide.keyPoints ?? []).slice(0, 3);
-  // 3枚に揃える（足りない場合は埋めない、空白で広めに表示）
-  const cardCount = points.length;
+  const cardCount = Math.max(points.length, 1);
+  const gap = 28;
   const cardWidth =
     cardCount === 3
-      ? (CANVAS_W - PADDING * 2 - 32 * 2) / 3
+      ? (CANVAS_W - PADDING * 2 - gap * 2) / 3
       : cardCount === 2
-        ? (CANVAS_W - PADDING * 2 - 32) / 2
+        ? (CANVAS_W - PADDING * 2 - gap) / 2
         : CANVAS_W - PADDING * 2;
 
   return (
     <SlideFrame palette={palette}>
+      {/* Soft tinted background so the cards do not float on white */}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: `linear-gradient(180deg, ${palette.bgSoft} 0%, ${palette.bg} 100%)`,
+        }}
+      />
+      {/* Decorative warning glow top-right */}
+      <div
+        style={{
+          position: "absolute",
+          right: -180,
+          top: -180,
+          width: 540,
+          height: 540,
+          borderRadius: "50%",
+          background: `radial-gradient(circle at center, ${hexAlpha(WARN_COLOR, 0.1)} 0%, transparent 70%)`,
+        }}
+      />
+
       <ChapterLabel slide={slide} palette={palette} />
 
-      {/* headline area */}
+      {/* Eyebrow + headline */}
       <div
         style={{
           position: "absolute",
           left: PADDING,
-          top: 100,
+          top: 80,
           right: PADDING,
           display: "flex",
           flexDirection: "column",
-          gap: 16,
+          gap: 12,
         }}
       >
-        <AccentBar palette={palette} width={48} height={5} />
+        <div
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 10,
+            alignSelf: "flex-start",
+            padding: "6px 14px",
+            background: hexAlpha(WARN_COLOR, 0.12),
+            color: WARN_COLOR,
+            borderRadius: 6,
+            fontSize: 14,
+            fontWeight: 900,
+            letterSpacing: "0.2em",
+          }}
+        >
+          ⚠ よくある課題
+        </div>
         <h2
           style={{
-            fontSize: 48,
+            fontSize: 56,
             fontWeight: 900,
-            lineHeight: 1.2,
+            lineHeight: 1.18,
             color: palette.primary,
             margin: 0,
+            letterSpacing: "-0.01em",
           }}
         >
           {slide.headline}
@@ -58,11 +100,11 @@ export function ProblemDetailSlide({
         {slide.supportText && (
           <p
             style={{
-              fontSize: 20,
+              fontSize: 19,
               color: palette.textMuted,
-              lineHeight: 1.6,
+              lineHeight: 1.65,
               margin: 0,
-              maxWidth: 880,
+              maxWidth: 920,
             }}
           >
             {slide.supportText}
@@ -70,22 +112,49 @@ export function ProblemDetailSlide({
         )}
       </div>
 
-      {/* cards */}
+      {/* Cards */}
       <div
         style={{
           position: "absolute",
           left: PADDING,
           right: PADDING,
-          bottom: 80,
+          bottom: 52,
           display: "flex",
-          gap: 32,
+          gap,
           justifyContent: "flex-start",
         }}
       >
         {points.map((p, i) => (
-          <Card key={i} palette={palette} point={p} index={i} width={cardWidth} />
+          <Card
+            key={i}
+            palette={palette}
+            point={p}
+            index={i}
+            width={cardWidth}
+          />
         ))}
+        {points.length === 0 && (
+          <div
+            style={{
+              width: cardWidth,
+              height: 340,
+              background: palette.bg,
+              borderRadius: 16,
+              border: `1px dashed ${palette.border}`,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: palette.textMuted,
+              fontSize: 16,
+            }}
+          >
+            原稿から課題が抽出できませんでした
+          </div>
+        )}
       </div>
+
+      {/* Suppress unused warning */}
+      <span style={{ display: "none" }}>{CANVAS_H}</span>
     </SlideFrame>
   );
 }
@@ -105,41 +174,77 @@ function Card({
     <div
       style={{
         width,
-        height: 320,
-        background: palette.bgSoft,
-        borderRadius: 16,
+        height: 348,
+        background: palette.bg,
+        borderRadius: 18,
         position: "relative",
-        padding: 28,
+        padding: 30,
+        paddingTop: 36,
         display: "flex",
         flexDirection: "column",
-        gap: 18,
-        borderLeft: `6px solid ${index === 0 ? palette.highlight : palette.accent}`,
-        boxShadow: `0 1px 0 ${palette.border}`,
+        gap: 16,
+        border: `1px solid ${hexAlpha(WARN_COLOR, 0.18)}`,
+        boxShadow: `0 12px 32px ${hexAlpha(palette.primary, 0.08)}, 0 2px 8px ${hexAlpha(WARN_COLOR, 0.06)}`,
+        overflow: "hidden",
       }}
     >
+      {/* Top warning bar */}
       <div
         style={{
-          width: 56,
-          height: 56,
-          borderRadius: 999,
-          background: palette.accent,
-          color: "#FFFFFF",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          fontSize: 22,
+          position: "absolute",
+          left: 0,
+          top: 0,
+          right: 0,
+          height: 6,
+          background: `linear-gradient(90deg, ${WARN_COLOR} 0%, ${hexAlpha(WARN_COLOR, 0.6)} 100%)`,
+        }}
+      />
+
+      {/* Big number watermark */}
+      <div
+        style={{
+          position: "absolute",
+          right: 14,
+          bottom: -12,
+          fontSize: 160,
           fontWeight: 900,
-          letterSpacing: "0.05em",
+          color: hexAlpha(WARN_COLOR, 0.08),
+          lineHeight: 0.85,
+          letterSpacing: "-0.04em",
+          fontVariantNumeric: "tabular-nums",
         }}
       >
-        {point.icon ?? String(index + 1).padStart(2, "0")}
+        {String(index + 1).padStart(2, "0")}
       </div>
+
+      {/* Issue badge */}
       <div
         style={{
-          fontSize: 26,
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 8,
+          padding: "5px 12px",
+          background: hexAlpha(WARN_COLOR, 0.12),
+          color: WARN_COLOR,
+          borderRadius: 999,
+          fontSize: 13,
           fontWeight: 800,
+          letterSpacing: "0.16em",
+          alignSelf: "flex-start",
+        }}
+      >
+        ISSUE 0{index + 1}
+      </div>
+
+      <div
+        style={{
+          fontSize: 32,
+          fontWeight: 900,
           color: palette.primary,
-          lineHeight: 1.3,
+          lineHeight: 1.25,
+          letterSpacing: "-0.01em",
+          position: "relative",
+          zIndex: 1,
         }}
       >
         {point.label}
@@ -147,25 +252,50 @@ function Card({
       {point.description && (
         <div
           style={{
-            fontSize: 18,
+            fontSize: 19,
             lineHeight: 1.65,
             color: palette.textMuted,
+            position: "relative",
+            zIndex: 1,
           }}
         >
           {point.description}
         </div>
       )}
+
+      {/* Pain icon at bottom-left */}
       <div
         style={{
-          position: "absolute",
-          right: 18,
-          bottom: 18,
-          width: 44,
-          height: 44,
-          borderRadius: 999,
-          background: hexAlpha(palette.highlight, 0.08),
+          marginTop: "auto",
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+          color: WARN_COLOR,
+          fontSize: 13,
+          fontWeight: 800,
+          letterSpacing: "0.12em",
+          position: "relative",
+          zIndex: 1,
         }}
-      />
+      >
+        <span
+          style={{
+            width: 22,
+            height: 22,
+            borderRadius: "50%",
+            background: WARN_COLOR,
+            color: "#FFFFFF",
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: 13,
+            fontWeight: 900,
+          }}
+        >
+          !
+        </span>
+        現場の声
+      </div>
     </div>
   );
 }

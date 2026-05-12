@@ -2,8 +2,8 @@
 
 import type { Palette, Slide } from "@/types";
 import {
-  AccentBar,
   CANVAS_H,
+  CANVAS_W,
   ChapterLabel,
   PADDING,
   SlideFrame,
@@ -20,163 +20,220 @@ export function DataHighlightSlide({
   const value = slide.metric?.value ?? "—";
   const unit = slide.metric?.unit ?? "";
   const label = slide.metric?.label ?? slide.headline;
+  // Auto-shrink huge values (e.g., 4-digit numbers) so they fit the canvas.
+  const digits = value.replace(/[^0-9]/g, "").length;
+  const valueFontSize = digits >= 4 ? 260 : digits === 3 ? 300 : 340;
 
   return (
     <SlideFrame palette={palette}>
-      <ChapterLabel slide={slide} palette={palette} />
-
-      {/* left text */}
+      {/* Tinted background to avoid stark white */}
       <div
         style={{
           position: "absolute",
-          left: PADDING,
-          top: 140,
-          width: 540,
-          display: "flex",
-          flexDirection: "column",
-          gap: 20,
+          inset: 0,
+          background: `linear-gradient(180deg, ${palette.bgSoft} 0%, ${palette.bg} 100%)`,
+        }}
+      />
+      {/* Decorative rings */}
+      <div
+        style={{
+          position: "absolute",
+          left: "50%",
+          top: "50%",
+          width: 900,
+          height: 900,
+          transform: "translate(-50%, -50%)",
+          borderRadius: "50%",
+          border: `1px solid ${hexAlpha(palette.accent, 0.12)}`,
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: "50%",
+          top: "50%",
+          width: 700,
+          height: 700,
+          transform: "translate(-50%, -50%)",
+          borderRadius: "50%",
+          border: `2px solid ${hexAlpha(palette.accent, 0.16)}`,
+        }}
+      />
+      {/* Glow */}
+      <div
+        style={{
+          position: "absolute",
+          left: "50%",
+          top: "55%",
+          transform: "translate(-50%, -50%)",
+          width: 700,
+          height: 700,
+          borderRadius: "50%",
+          background: `radial-gradient(circle at center, ${hexAlpha(palette.accent, 0.18)} 0%, transparent 70%)`,
+        }}
+      />
+
+      <ChapterLabel slide={slide} palette={palette} align="center" />
+
+      {/* Top eyebrow */}
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: 90,
+          textAlign: "center",
+          fontSize: 14,
+          color: palette.accent,
+          fontWeight: 900,
+          letterSpacing: "0.3em",
         }}
       >
-        <AccentBar palette={palette} width={48} height={5} />
+        ▸ KEY METRIC{slide.accentText ? ` · ${slide.accentText.toUpperCase()}` : ""}
+      </div>
+
+      {/* Headline */}
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: 132,
+          textAlign: "center",
+          padding: "0 80px",
+        }}
+      >
         <h2
           style={{
             fontSize: 44,
             fontWeight: 900,
-            lineHeight: 1.22,
+            lineHeight: 1.2,
             color: palette.primary,
             margin: 0,
+            letterSpacing: "-0.005em",
           }}
         >
           {slide.headline}
         </h2>
-        {slide.supportText && (
-          <p
-            style={{
-              fontSize: 19,
-              color: palette.textMuted,
-              lineHeight: 1.7,
-              margin: 0,
-            }}
-          >
-            {slide.supportText}
-          </p>
-        )}
-        {slide.accentText && (
-          <div
-            style={{
-              fontSize: 13,
-              color: palette.accent,
-              fontWeight: 800,
-              letterSpacing: "0.2em",
-              marginTop: 8,
-            }}
-          >
-            ▸ {slide.accentText.toUpperCase()}
-          </div>
-        )}
       </div>
 
-      {/* right metric */}
+      {/* Giant value */}
       <div
         style={{
           position: "absolute",
-          right: PADDING,
-          top: 110,
-          width: 600,
-          height: CANVAS_H - 110 - 90,
-          background: hexAlpha(palette.accent, 0.06),
-          borderRadius: 24,
-          border: `1px solid ${hexAlpha(palette.accent, 0.18)}`,
+          left: 0,
+          right: 0,
+          top: 200,
           display: "flex",
-          alignItems: "center",
+          alignItems: "baseline",
           justifyContent: "center",
-          flexDirection: "column",
-          gap: 12,
+          gap: 16,
         }}
       >
-        {/* decoration ring */}
-        <div
+        <span
           style={{
-            position: "absolute",
-            width: 360,
-            height: 360,
-            borderRadius: "50%",
-            border: `2px solid ${hexAlpha(palette.accent, 0.18)}`,
+            fontSize: valueFontSize,
+            fontWeight: 900,
+            color: palette.accent,
+            lineHeight: 0.92,
+            letterSpacing: "-0.05em",
+            fontVariantNumeric: "tabular-nums",
+            textShadow: `0 6px 30px ${hexAlpha(palette.accent, 0.18)}`,
           }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            width: 460,
-            height: 460,
-            borderRadius: "50%",
-            border: `1px solid ${hexAlpha(palette.accent, 0.1)}`,
-          }}
-        />
+        >
+          {value}
+        </span>
+        {unit && (
+          <span
+            style={{
+              fontSize: Math.round(valueFontSize * 0.36),
+              fontWeight: 900,
+              color: palette.primary,
+              letterSpacing: "-0.01em",
+              lineHeight: 1,
+            }}
+          >
+            {unit}
+          </span>
+        )}
+      </div>
 
+      {/* Label pill below */}
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: 540,
+          display: "flex",
+          justifyContent: "center",
+        }}
+      >
         <div
           style={{
-            display: "flex",
-            alignItems: "baseline",
-            gap: 8,
-            position: "relative",
-            zIndex: 1,
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 12,
+            padding: "14px 26px",
+            background: palette.primary,
+            color: "#FFFFFF",
+            borderRadius: 999,
+            fontSize: 22,
+            fontWeight: 900,
+            letterSpacing: "0.04em",
+            boxShadow: `0 12px 28px ${hexAlpha(palette.primary, 0.22)}`,
           }}
         >
           <span
             style={{
-              fontSize: 220,
-              fontWeight: 900,
-              color: palette.accent,
-              lineHeight: 0.9,
-              letterSpacing: "-0.04em",
-              fontVariantNumeric: "tabular-nums",
+              width: 8,
+              height: 8,
+              borderRadius: 999,
+              background: palette.highlight,
             }}
-          >
-            {value}
-          </span>
-          {unit && (
-            <span
-              style={{
-                fontSize: 70,
-                fontWeight: 800,
-                color: palette.primary,
-                letterSpacing: "-0.01em",
-              }}
-            >
-              {unit}
-            </span>
-          )}
-        </div>
-        <div
-          style={{
-            fontSize: 22,
-            fontWeight: 700,
-            color: palette.primary,
-            letterSpacing: "0.04em",
-            marginTop: 8,
-            position: "relative",
-            zIndex: 1,
-          }}
-        >
+          />
           {label}
         </div>
       </div>
 
-      {/* bottom-left badge */}
+      {/* Support text */}
+      {slide.supportText && (
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            top: 610,
+            textAlign: "center",
+            padding: "0 120px",
+            fontSize: 17,
+            color: palette.textMuted,
+            lineHeight: 1.7,
+          }}
+        >
+          {slide.supportText}
+        </div>
+      )}
+
+      {/* Bottom-left badge */}
       <div
         style={{
           position: "absolute",
           left: PADDING,
-          bottom: 56,
-          fontSize: 13,
+          bottom: 36,
+          fontSize: 12,
           color: palette.textMuted,
-          letterSpacing: "0.18em",
+          letterSpacing: "0.22em",
           fontWeight: 700,
         }}
       >
-        KEY METRIC · {String(slide.slideNumber).padStart(2, "0")} / —
+        DATA · {String(slide.slideNumber).padStart(2, "0")} / —
       </div>
+      {/* Suppress unused warnings */}
+      <span style={{ display: "none" }}>
+        {CANVAS_H}
+        {CANVAS_W}
+      </span>
     </SlideFrame>
   );
 }

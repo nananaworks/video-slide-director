@@ -27,6 +27,28 @@ export function BeforeAfterSlide({
 
   return (
     <SlideFrame palette={palette}>
+      {/* Two-tone backdrop: left muted, right accent tint */}
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          bottom: 0,
+          width: "50%",
+          background: palette.bgMuted,
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          right: 0,
+          top: 0,
+          bottom: 0,
+          width: "50%",
+          background: hexAlpha(palette.accent, 0.08),
+        }}
+      />
+
       <ChapterLabel slide={slide} palette={palette} align="center" />
 
       <div

@@ -19,6 +19,26 @@ export function CaseStudySlide({
 }) {
   return (
     <SlideFrame palette={palette}>
+      {/* Soft tinted backdrop */}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: `linear-gradient(180deg, ${palette.bg} 0%, ${palette.bgSoft} 100%)`,
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          right: -200,
+          bottom: -200,
+          width: 540,
+          height: 540,
+          borderRadius: "50%",
+          background: `radial-gradient(circle at center, ${hexAlpha(palette.accent, 0.14)} 0%, transparent 65%)`,
+        }}
+      />
+
       <ChapterLabel slide={slide} palette={palette} />
 
       <div
@@ -34,11 +54,12 @@ export function CaseStudySlide({
         <AccentBar palette={palette} width={48} height={5} />
         <h2
           style={{
-            fontSize: 44,
+            fontSize: 46,
             fontWeight: 900,
             color: palette.primary,
             margin: 0,
             lineHeight: 1.2,
+            letterSpacing: "-0.005em",
           }}
         >
           {slide.headline}
