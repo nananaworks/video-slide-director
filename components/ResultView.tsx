@@ -1,12 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { formatDuration } from "@/types";
 import type { GenerationResult } from "@/types";
 import { TONE_LABELS } from "@/lib/templates/tonePalettes";
-import {
-  DENSITY_LABELS,
-  DESIGN_TEMPLATE_LABELS,
-} from "@/lib/templates/designTemplates";
+import { DESIGN_TEMPLATE_LABELS } from "@/lib/templates/designTemplates";
 import { renderJson } from "@/lib/exporters/json";
 import { CopyButton } from "./CopyButton";
 import { SlidePreviewWorkspace } from "./SlidePreviewWorkspace";
@@ -24,6 +22,11 @@ const VIDEO_TYPE_LABEL: Record<string, string> = {
   case_study: "導入事例型",
   product_intro: "商品説明型",
   recruiting: "採用・会社紹介型",
+  manual: "解説・マニュアル型",
+  training: "研修・教育型",
+  faq: "FAQ・よくある質問型",
+  awareness: "注意喚起・啓発型",
+  comparison: "比較検討型",
 };
 
 const INPUT_TYPE_LABEL: Record<string, string> = {
@@ -91,8 +94,8 @@ function Overview({ result }: { result: GenerationResult }) {
             <Pill>
               タイプ: {VIDEO_TYPE_LABEL[result.resolved.videoType] ?? result.resolved.videoType}
             </Pill>
-            <Pill>尺: {result.request.durationTarget}</Pill>
-            <Pill>密度: {DENSITY_LABELS[result.resolved.density]}</Pill>
+            <Pill>尺: {formatDuration(result.request.durationSec)}</Pill>
+            <Pill>希望: {result.request.desiredSlideCount}枚</Pill>
             <Pill>トーン: {TONE_LABELS[result.resolved.tone]}</Pill>
             <Pill>
               テンプレ: {DESIGN_TEMPLATE_LABELS[result.resolved.designTemplate]}

@@ -15,9 +15,9 @@ import { renderMarkdown } from "@/lib/exporters/markdown";
 export function mockGenerate(req: GenerateRequest): GenerationResult {
   const blocks = parseToBlocks(req.rawText);
   const inputType = detectInputType(req.inputType, blocks, req.rawText);
-  const videoType = resolveVideoType(req.videoType, blocks);
+  const videoType = resolveVideoType(req.videoType);
 
-  const { slides, chapters } = composeSlides(blocks, req, videoType);
+  const { slides, chapters, notices } = composeSlides(blocks, req, videoType);
 
   const palette = PALETTES[req.tone];
   const videoTitle = pickVideoTitle(blocks);
@@ -34,7 +34,8 @@ export function mockGenerate(req: GenerateRequest): GenerationResult {
       videoType,
       tone: req.tone,
       designTemplate: req.designTemplate,
-      density: req.density,
+      durationSec: req.durationSec,
+      desiredSlideCount: req.desiredSlideCount,
     },
     videoTitle,
     audience,
@@ -48,6 +49,7 @@ export function mockGenerate(req: GenerateRequest): GenerationResult {
     },
     blocks,
     markdown: "",
+    notices,
   };
 
   result.markdown = renderMarkdown(result);

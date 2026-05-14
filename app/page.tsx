@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { formatDuration } from "@/types";
 import type { GenerateRequest, GenerationResult } from "@/types";
 import { GeneratorForm } from "@/components/GeneratorForm";
 import { ResultView } from "@/components/ResultView";
@@ -117,9 +118,7 @@ function CollapsedSummary({ result }: { result: GenerationResult }) {
     <div className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3 flex flex-col gap-2 text-xs">
       <div className="font-semibold text-sm leading-tight">{result.videoTitle}</div>
       <div className="flex flex-wrap gap-1.5 text-[10px] font-mono text-zinc-500">
-        <span>{result.request.durationTarget}</span>
-        <span>·</span>
-        <span>{result.resolved.density}</span>
+        <span>{formatDuration(result.request.durationSec)}</span>
         <span>·</span>
         <span>{result.resolved.tone}</span>
         <span>·</span>

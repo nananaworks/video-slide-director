@@ -9,6 +9,13 @@ import { DataHighlightSlide } from "./DataHighlightSlide";
 import { BeforeAfterSlide } from "./BeforeAfterSlide";
 import { CaseStudySlide } from "./CaseStudySlide";
 import { CtaSlide } from "./CtaSlide";
+import { StepGuideSlide } from "./StepGuideSlide";
+import { ChecklistSlide } from "./ChecklistSlide";
+import { CautionNoteSlide } from "./CautionNoteSlide";
+import { ScreenExplanationSlide } from "./ScreenExplanationSlide";
+import { FaqSlide } from "./FaqSlide";
+import { ComparisonTableSlide } from "./ComparisonTableSlide";
+import { SummaryPointsSlide } from "./SummaryPointsSlide";
 
 export const LAYOUT_LABEL: Record<LayoutType, string> = {
   "opening-hook": "Opening Hook",
@@ -19,6 +26,13 @@ export const LAYOUT_LABEL: Record<LayoutType, string> = {
   "before-after": "Before / After",
   "case-study": "Case Study",
   cta: "CTA",
+  "step-guide": "Step Guide",
+  checklist: "Checklist",
+  "caution-note": "Caution Note",
+  "screen-explanation": "Screen Explanation",
+  faq: "FAQ",
+  "comparison-table": "Comparison Table",
+  "summary-points": "Summary Points",
 };
 
 export function SlideLayoutRouter({
@@ -45,6 +59,20 @@ export function SlideLayoutRouter({
       return <CaseStudySlide slide={slide} palette={palette} />;
     case "cta":
       return <CtaSlide slide={slide} palette={palette} />;
+    case "step-guide":
+      return <StepGuideSlide slide={slide} palette={palette} />;
+    case "checklist":
+      return <ChecklistSlide slide={slide} palette={palette} />;
+    case "caution-note":
+      return <CautionNoteSlide slide={slide} palette={palette} />;
+    case "screen-explanation":
+      return <ScreenExplanationSlide slide={slide} palette={palette} />;
+    case "faq":
+      return <FaqSlide slide={slide} palette={palette} />;
+    case "comparison-table":
+      return <ComparisonTableSlide slide={slide} palette={palette} />;
+    case "summary-points":
+      return <SummaryPointsSlide slide={slide} palette={palette} />;
     default:
       return <OpeningHookSlide slide={slide} palette={palette} />;
   }

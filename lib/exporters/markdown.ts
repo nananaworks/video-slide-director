@@ -1,15 +1,18 @@
 import type { GenerationResult, Slide } from "@/types";
+import { formatDuration } from "@/types";
 import { TONE_LABELS } from "@/lib/templates/tonePalettes";
-import {
-  DENSITY_LABELS,
-  DESIGN_TEMPLATE_LABELS,
-} from "@/lib/templates/designTemplates";
+import { DESIGN_TEMPLATE_LABELS } from "@/lib/templates/designTemplates";
 
 const VIDEO_TYPE_LABEL: Record<string, string> = {
   problem_solving: "問題解決型",
   case_study: "導入事例型",
   product_intro: "商品説明型",
   recruiting: "採用・会社紹介型",
+  manual: "解説・マニュアル型",
+  training: "研修・教育型",
+  faq: "FAQ・よくある質問型",
+  awareness: "注意喚起・啓発型",
+  comparison: "比較検討型",
 };
 
 const LAYOUT_LABEL: Record<string, string> = {
@@ -21,6 +24,13 @@ const LAYOUT_LABEL: Record<string, string> = {
   "before-after": "Before / After",
   "case-study": "Case Study",
   cta: "CTA",
+  "step-guide": "Step Guide",
+  checklist: "Checklist",
+  "caution-note": "Caution Note",
+  "screen-explanation": "Screen Explanation",
+  faq: "FAQ",
+  "comparison-table": "Comparison Table",
+  "summary-points": "Summary Points",
 };
 
 export function renderMarkdown(r: GenerationResult): string {
@@ -29,14 +39,19 @@ export function renderMarkdown(r: GenerationResult): string {
   lines.push("");
   lines.push(`> 想定視聴者: ${r.audience}`);
   lines.push(
-    `> タイプ: ${VIDEO_TYPE_LABEL[r.resolved.videoType] ?? r.resolved.videoType} / 尺: ${r.request.durationTarget} / トーン: ${TONE_LABELS[r.resolved.tone]}`,
+    `> タイプ: ${VIDEO_TYPE_LABEL[r.resolved.videoType] ?? r.resolved.videoType} / 尺: ${formatDuration(r.resolved.durationSec)} / トーン: ${TONE_LABELS[r.resolved.tone]}`,
   );
   lines.push(
-    `> デザイン: ${DESIGN_TEMPLATE_LABELS[r.resolved.designTemplate]} / 密度: ${DENSITY_LABELS[r.resolved.density]}`,
+    `> デザイン: ${DESIGN_TEMPLATE_LABELS[r.resolved.designTemplate]} / 希望枚数: ${r.resolved.desiredSlideCount}`,
   );
   if (r.keyMessages.length > 0) {
     lines.push(`> 主要メッセージ:`);
     for (const m of r.keyMessages) lines.push(`> - ${m}`);
+  }
+  if (r.notices && r.notices.length > 0) {
+    for (const n of r.notices) {
+      lines.push(`> ⚠ ${n.message}`);
+    }
   }
   lines.push("");
 
@@ -71,6 +86,9 @@ function renderSlide(slide: Slide): string[] {
   if (slide.accentText) {
     out.push(`- アクセント: ${slide.accentText}`);
   }
+  if (slide.cautionLevel) {
+    out.push(`- 重要度: ${slide.cautionLevel}`);
+  }
   if (slide.bodyText) {
     out.push("");
     out.push(slide.bodyText);
@@ -86,6 +104,55 @@ function renderSlide(slide: Slide): string[] {
       const icon = kp.icon ? `[${kp.icon}] ` : "";
       out.push(`- ${icon}**${kp.label}**${desc}`);
     }
+  }
+  if (slide.steps && slide.steps.length > 0) {
+    out.push("");
+    for (const s of slide.steps) {
+      out.push(
+        `- STEP ${String(s.number).padStart(2, "0")}: **${s.title}**${s.description ? ` — ${s.description}` : ""}`,
+      );
+      if (s.caption) {
+        out.push(`  > ${s.caption}`);
+      }
+    }
+  }
+  if (slide.checklist && slide.checklist.length > 0) {
+    out.push("");
+    for (const c of slide.checklist) {
+      out.push(`- [ ] **${c.label}**${c.description ? ` — ${c.description}` : ""}`);
+    }
+  }
+  if (slide.cautionItems && slide.cautionItems.length > 0) {
+    out.push("");
+    for (const c of slide.cautionItems) {
+      out.push(`- ⚠ ${c}`);
+    }
+  }
+  if (slide.faqPairs && slide.faqPairs.length > 0) {
+    out.push("");
+    for (const p of slide.faqPairs) {
+      out.push(`- **Q.** ${p.question}`);
+      out.push(`  **A.** ${p.answer}`);
+    }
+  }
+  if (slide.comparisonRows && slide.comparisonRows.length > 0) {
+    out.push("");
+    const headers = slide.comparisonHeaders ?? { optionA: "A", optionB: "B" };
+    out.push(`| 項目 | ${headers.optionA} | ${headers.optionB} |`);
+    out.push(`|---|---|---|`);
+    for (const r of slide.comparisonRows) {
+      out.push(`| ${r.label} | ${r.optionA} | ${r.optionB} |`);
+    }
+  }
+  if (slide.summaryPoints && slide.summaryPoints.length > 0) {
+    out.push("");
+    slide.summaryPoints.forEach((p, i) => {
+      out.push(`${i + 1}. ${p}`);
+    });
+  }
+  if (slide.screenCaption) {
+    out.push("");
+    out.push(`> screen: ${slide.screenCaption}`);
   }
   if (slide.comparison) {
     out.push("");
